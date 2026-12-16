@@ -1,0 +1,379 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ============================================================
+   BRAND DESIGN SYSTEM — Garrison Store
+   ============================================================ */
+
+:root {
+  /* Forest Green */
+  --brand-green: #3F5B46;
+  --brand-green-light: #4e7057;
+  /* Clay Beige */
+  --brand-gold: #C7A27C;
+  /* Terracotta */
+  --brand-orange: #A56A43;
+  /* Olive Gray */
+  --brand-olive: #7B8471;
+  /* Espresso */
+  --brand-espresso: #3A2F2A;
+  /* Backgrounds — Warm Cream */
+  --bg-primary: #F5EFE6;
+  --bg-secondary: #EDE7DC;
+  /* Text */
+  --text-primary: #3A2F2A;
+  --text-secondary: #6B6358;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--font-inter), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ============================================================
+   CUSTOM SCROLLBAR
+   ============================================================ */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: #EDE7DC; }
+::-webkit-scrollbar-thumb { background: #C7A27C; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #3F5B46; }
+
+/* ============================================================
+   TYPOGRAPHY
+   ============================================================ */
+.font-heading { font-family: var(--font-playfair), Georgia, serif; }
+
+h1, h2, h3 { font-family: var(--font-playfair), Georgia, serif; }
+
+/* ============================================================
+   ANNOUNCEMENT BAR
+   ============================================================ */
+.announcement-bar {
+  background: linear-gradient(90deg, var(--brand-green) 0%, #4e7057 50%, var(--brand-green) 100%);
+  color: #F5EFE6;
+  text-align: center;
+  padding: 8px 16px;
+  font-size: 0.8rem;
+  letter-spacing: 0.03em;
+}
+
+/* ============================================================
+   NAVBAR
+   ============================================================ */
+.navbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: rgba(245, 239, 230, 0.96);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(199, 162, 124, 0.25);
+  box-shadow: 0 2px 20px rgba(58,47,42,0.08);
+}
+
+/* ============================================================
+   BUTTONS
+   ============================================================ */
+.btn-primary {
+  @apply bg-brand-orange text-white font-semibold px-6 py-3 rounded-md transition-all;
+  transition-duration: 250ms;
+  transition-timing-function: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(165, 106, 67, 0.4);
+}
+.btn-primary:active {
+  transform: translateY(0);
+  box-shadow: none;
+  transition-duration: 100ms;
+}
+
+.btn-secondary {
+  @apply border-2 border-brand-green text-brand-green font-semibold px-6 py-3 rounded-md transition-all duration-200 hover:bg-brand-green hover:text-white;
+}
+
+.btn-ghost {
+  @apply text-text-secondary hover:text-text-primary transition-colors duration-200;
+}
+
+/* ============================================================
+   PRODUCT CARDS
+   ============================================================ */
+.product-card {
+  @apply bg-white rounded-xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 cursor-pointer relative;
+  border: 1px solid rgba(0,0,0,0.06);
+}
+
+.product-card-image-wrapper {
+  @apply overflow-hidden relative w-full aspect-square bg-gray-50;
+}
+
+.product-card img {
+  @apply transition-transform duration-700 w-full h-full object-cover;
+  transition-timing-function: cubic-bezier(0.25,0.46,0.45,0.94);
+}
+
+.product-card:hover img {
+  transform: scale(1.06);
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+  
+  .input-with-icon {
+    padding-left: 2.75rem !important; /* 44px — clears a 16px icon with spacing */
+  }
+
+  .input-with-icon-right {
+    padding-right: 2.75rem !important; /* for password show/hide eye icon */
+  }
+}
+
+.product-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-color: var(--brand-gold);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 500ms ease;
+  z-index: 9;
+  mix-blend-mode: overlay;
+}
+
+.product-card:hover::after {
+  opacity: 0.08;
+}
+
+.product-card-info {
+  @apply p-4 relative z-20 bg-white transition-transform;
+  transition-duration: 400ms;
+  transition-timing-function: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+.product-card:hover .product-card-info {
+  transform: translateY(-4px);
+}
+
+.product-card-cta {
+  @apply absolute bottom-0 left-0 right-0 p-4 bg-white transform translate-y-full opacity-0 transition-all z-30;
+  transition-duration: 350ms;
+  transition-timing-function: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+.product-card:hover .product-card-cta {
+  transform: translateY(0);
+  opacity: 1;
+}
+
+/* ============================================================
+   BADGES
+   ============================================================ */
+.badge-sale {
+  @apply bg-red-600 text-white text-xs font-bold px-2 py-0.5 rounded-full;
+}
+
+.badge-new {
+  @apply bg-brand-green text-white text-xs font-bold px-2 py-0.5 rounded-full;
+}
+
+.badge-combo {
+  @apply bg-brand-gold text-white text-xs font-bold px-2 py-0.5 rounded-full;
+}
+
+/* ============================================================
+   HERO SECTION
+   ============================================================ */
+.hero-gradient {
+  background: linear-gradient(135deg, rgba(63,91,70,0.85) 0%, rgba(58,47,42,0.7) 60%, transparent 100%);
+}
+
+/* ============================================================
+   SECTION TITLES
+   ============================================================ */
+.section-title {
+  @apply text-3xl md:text-4xl font-heading font-bold text-text-primary relative overflow-hidden inline-block pb-2;
+}
+
+.section-title::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 0%;
+  height: 3px;
+  background: var(--brand-orange);
+  border-radius: 2px;
+  transition: width 700ms ease 300ms;
+}
+
+.section-title.is-visible::after {
+  width: 100%;
+}
+
+.section-title-center::after {
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.section-title-center.is-visible::after {
+  width: 48px;
+}
+
+/* ============================================================
+   CART SIDEBAR
+   ============================================================ */
+.cart-overlay {
+  @apply fixed inset-0 bg-black/50 z-50 animate-fade-in;
+}
+
+.cart-drawer {
+  @apply fixed right-0 top-0 h-full w-full max-w-md bg-white shadow-2xl z-50 flex flex-col animate-slide-in-right;
+}
+
+/* ============================================================
+   MOBILE MENU
+   ============================================================ */
+.mobile-menu {
+  @apply fixed inset-0 z-50;
+}
+
+.mobile-menu-drawer {
+  @apply absolute left-0 top-0 h-full w-80 bg-white shadow-2xl animate-slide-in-left;
+}
+
+/* ============================================================
+   FORMS
+   ============================================================ */
+.form-input {
+  @apply w-full px-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-green/30 focus:border-brand-green transition-all duration-200 bg-white text-text-primary placeholder:text-text-muted;
+}
+
+.form-label {
+  @apply block text-sm font-medium text-text-secondary mb-1.5;
+}
+
+.form-error {
+  @apply text-red-500 text-sm mt-1;
+}
+
+/* ============================================================
+   CATEGORY CARDS
+   ============================================================ */
+.category-card {
+  @apply relative overflow-hidden rounded-2xl cursor-pointer;
+}
+
+.category-card img {
+  @apply transition-transform duration-500;
+}
+
+.category-card:hover img {
+  transform: scale(1.1);
+}
+
+.category-card-overlay {
+  @apply absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent flex items-end p-4;
+}
+
+/* ============================================================
+   WHY CHOOSE US CARDS
+   ============================================================ */
+.trust-card {
+  @apply bg-white p-6 rounded-2xl text-center shadow-sm hover:shadow-md transition-shadow duration-300;
+  border: 1px solid rgba(199, 162, 124, 0.2);
+}
+
+/* ============================================================
+   PRICE DISPLAY
+   ============================================================ */
+.price-sale {
+  @apply text-brand-orange font-bold;
+}
+
+.price-original {
+  @apply text-text-muted line-through text-sm ml-2;
+}
+
+/* ============================================================
+   STATUS BADGES
+   ============================================================ */
+.status-pending   { @apply bg-yellow-100 text-yellow-800 px-2.5 py-0.5 rounded-full text-xs font-medium; }
+.status-confirmed { @apply bg-blue-100 text-blue-800 px-2.5 py-0.5 rounded-full text-xs font-medium; }
+.status-processing { @apply bg-purple-100 text-purple-800 px-2.5 py-0.5 rounded-full text-xs font-medium; }
+.status-shipped   { @apply bg-indigo-100 text-indigo-800 px-2.5 py-0.5 rounded-full text-xs font-medium; }
+.status-delivered { @apply bg-green-100 text-green-800 px-2.5 py-0.5 rounded-full text-xs font-medium; }
+.status-cancelled { @apply bg-red-100 text-red-800 px-2.5 py-0.5 rounded-full text-xs font-medium; }
+
+/* ============================================================
+   ADMIN SIDEBAR
+   ============================================================ */
+.admin-sidebar {
+  @apply fixed left-0 top-0 h-full w-64 bg-brand-green text-white flex flex-col z-30;
+}
+
+/* ============================================================
+   ANIMATIONS
+   ============================================================ */
+@keyframes shimmer {
+  0% { background-position: -200px 0; }
+  100% { background-position: calc(200px + 100%) 0; }
+}
+
+.skeleton {
+  background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+  background-size: 200px 100%;
+  animation: shimmer 1.5s infinite;
+}
+
+/* ============================================================
+   FLOATING WHATSAPP
+   ============================================================ */
+.whatsapp-float {
+  @apply fixed bottom-6 right-6 z-50 bg-green-500 text-white p-4 rounded-full shadow-xl hover:bg-green-600 transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl;
+}
+
+/* ============================================================
+   RESPONSIVE UTILITIES
+   ============================================================ */
+.container-custom {
+  @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8;
+}
+
+@layer components {
+  /* Horizontal scroll for mobile product rows */
+  .products-scroll {
+    @apply flex gap-4 overflow-x-auto pb-4;
+    scrollbar-width: none;
+  }
+  .products-scroll::-webkit-scrollbar { display: none; }
+}
+
+/* ============================================================
+   FILTER SIDEBAR
+   ============================================================ */
+.filter-checkbox {
+  @apply w-4 h-4 rounded border-gray-300 text-brand-green focus:ring-brand-green/30;
+}
+
+/* ============================================================
+   ADMIN TABLE
+   ============================================================ */
+.admin-table th {
+  @apply bg-gray-50 text-xs font-semibold text-gray-500 uppercase tracking-wider px-4 py-3;
+}
+.admin-table td {
+  @apply px-4 py-3 text-sm text-gray-700 border-b border-gray-100;
+}
+.admin-table tr:hover td {
+  @apply bg-gray-50;
+}

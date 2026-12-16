@@ -1,0 +1,51 @@
+node_modules
+.next
+out
+dist
+
+# Environment files (keep only examples in git)
+.env
+.env.*
+!.env.example
+!.env*.example
+
+# Private keys / certificates
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.cer
+*.jks
+*.keystore
+id_rsa
+id_ed25519
+
+# Local databases and runtime artifacts
+*.db
+*.sqlite
+*.sqlite3
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Build/test outputs
+coverage
+
+# Hosting/platform local state
+.vercel
+
+# docs
+execution_plan.txt
+implementation_plan.md
+task.md
+walkthrough.md
+Ecommerce_Execution_Plan.docx
+
+# Local test scripts with potential secrets
+setup_storage.js
+test_bucket.js
+test_missing_bucket.js
+test_upload.js
