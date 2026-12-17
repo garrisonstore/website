@@ -2,7 +2,7 @@
 
 import Image from 'next/image'
 import Link from 'next/link'
-import { ShoppingCart, Heart } from 'lucide-react'
+import { ShoppingCart, Heart, MessageCircle } from 'lucide-react'
 import { useCartStore } from '@/lib/store/cart'
 import { useWishlist } from '@/components/providers/WishlistProvider'
 import { formatPrice, getDiscountPercent, isOnSale } from '@/lib/utils'
@@ -50,6 +50,11 @@ export default function ProductCard({ product }: Props) {
     openCart()
   }, [product, addCartItem, openCart, hasVariations, router])
 
+  const whatsappNumber = (process.env.NEXT_PUBLIC_WHATSAPP || '').replace(/[^0-9]/g, '')
+  const whatsappUrl = whatsappNumber
+    ? `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(`Hi, I'm interested in ${product.name} (${formatPrice(product.price)})`)}`
+    : '/contact'
+
   const handleToggleWishlist = async (e: React.MouseEvent) => {
     e.preventDefault()
     e.stopPropagation()
@@ -75,7 +80,7 @@ export default function ProductCard({ product }: Props) {
               {product.images[0].match(/\.(mp4|webm|ogg|mov)$/i) ? (
                 <video
                   src={product.images[0]}
-                  className="product-image-primary object-contain w-full h-full absolute inset-0"
+                  className="product-image-primary object-cover w-full h-full absolute inset-0"
                   muted playsInline loop autoPlay
                 />
               ) : (
@@ -83,7 +88,7 @@ export default function ProductCard({ product }: Props) {
                   src={product.images[0]}
                   alt={product.name}
                   fill
-                  className="product-image-primary object-contain"
+                  className="product-image-primary object-cover"
                   sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
                   loading="lazy"
                 />
@@ -160,15 +165,13 @@ export default function ProductCard({ product }: Props) {
         </div>
       </div>
 
-      {/* Info Link - Made flex-1 so it pushes its content properly */}
-      <Link href={`/products/${product.slug}`} className="flex flex-col flex-1 p-4">
-        {/* Title - locked min-height so 1-line and 2-line titles take same space */}
-        <h3 className="text-sm font-medium text-text-primary leading-snug mb-2 group-hover:text-brand-green transition-colors line-clamp-2 min-h-[40px]">
+      {/* Info Link */}
+      <Link href={`/products/${product.slug}`} className="flex flex-col flex-1 px-3 pt-3 pb-2">
+        <h3 className="text-sm font-medium text-text-primary leading-snug mb-1 group-hover:text-brand-green transition-colors line-clamp-2">
           {product.name}
         </h3>
 
-        {/* mt-auto pushes the price and stock warning to the absolute bottom of the card */}
-        <div className="mt-auto flex flex-col gap-1.5">
+        <div className="mt-auto flex flex-col gap-1">
           <div className="flex items-center gap-2">
             <span className={`font-bold text-base ${onSale ? 'price-sale' : 'text-text-primary'}`}>
               {formatPrice(product.price)}
@@ -178,16 +181,29 @@ export default function ProductCard({ product }: Props) {
             )}
           </div>
 
-          {/* Stock indicator - Wrapped in a div with min-height so cards without warning don't shrink */}
-          <div className="min-h-[16px]">
-            {displayStock > 0 && displayStock <= 5 && (
-              <p className="text-xs text-brand-orange font-medium">
-                Only {displayStock} left!
-              </p>
-            )}
-          </div>
+          {displayStock > 0 && displayStock <= 5 && (
+            <p className="text-xs text-brand-orange font-medium">
+              Only {displayStock} left!
+            </p>
+          )}
         </div>
       </Link>
+
+      {/* Action Button: WhatsApp */}
+      <div className="px-3 pb-3 pt-1">
+        <a
+          href={whatsappUrl}
+          target={whatsappNumber ? '_blank' : undefined}
+          rel={whatsappNumber ? 'noopener noreferrer' : undefined}
+          onClick={(e) => e.stopPropagation()}
+          className="w-full flex items-center justify-center gap-1.5 text-xs py-2.5 px-3 rounded-xl bg-[#25D366] hover:bg-[#1ebe5d] text-white transition-colors font-semibold"
+          id={`whatsapp-btn-${product.id}`}
+          title="Contact on WhatsApp"
+        >
+          <MessageCircle className="w-4 h-4" />
+          <span>WhatsApp</span>
+        </a>
+      </div>
     </div>
   )
 }

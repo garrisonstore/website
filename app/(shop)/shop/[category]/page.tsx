@@ -97,10 +97,20 @@ export default async function CategoryPage({ params }: Props) {
       .single()
 
     if (catError || !catData) {
-      console.error('Category not found for variants:', slugVariants)
-      notFound()
+      const formattedName = categorySlug
+        .split('-')
+        .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+        .join(' ')
+      category = {
+        id: '00000000-0000-0000-0000-000000000000',
+        name: formattedName,
+        slug: categorySlug,
+        description: null,
+        image_url: null,
+      }
+    } else {
+      category = catData
     }
-    category = catData;
   }
 
   // Then get products by category ID

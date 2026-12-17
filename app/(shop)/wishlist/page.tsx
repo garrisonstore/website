@@ -11,6 +11,7 @@ import type { Product } from '@/types'
 export default function WishlistPage() {
   const { wishlistedIds, loading: wishlistLoading } = useWishlist()
   const [products, setProducts] = useState<Product[]>([])
+  const [fetching, setFetching] = useState(false)
 
   // Stable string of IDs to prevent infinite re-renders from Set reference changes
   const wishlistIdsString = Array.from(wishlistedIds).sort().join(',')
@@ -19,6 +20,7 @@ export default function WishlistPage() {
     if (wishlistLoading) return;
 
     const fetchProducts = async () => {
+      setFetching(true)
       try {
         const productIds = wishlistIdsString ? wishlistIdsString.split(',') : []
 
@@ -32,7 +34,6 @@ export default function WishlistPage() {
           .from('products')
           .select('id, name, slug, price, original_price, images, is_new_arrival, stock_quantity, is_active')
           .in('id', productIds)
-          .neq('name', `cache_bust_${Date.now()}`)
 
         if (error) {
           console.error('Wishlist fetch error:', error)
@@ -42,6 +43,8 @@ export default function WishlistPage() {
       } catch (err) {
         console.error('Wishlist exception:', err)
         setProducts([])
+      } finally {
+        setFetching(false)
       }
     }
 
@@ -51,7 +54,7 @@ export default function WishlistPage() {
   // Filter out products removed from wishlist instantly
   const visibleProducts = products.filter(p => wishlistedIds.has(p.id))
 
-  if (wishlistLoading) {
+  if (wishlistLoading || fetching) {
     return (
       <main className="min-h-screen bg-bg-primary flex items-center justify-center">
         <p className="text-text-muted">Loading wishlist...</p>

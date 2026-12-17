@@ -5,8 +5,8 @@ import type { NextRequest } from 'next/server'
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl
 
-  // Routes that require authentication check
-  const protectedRoutes = ['/dashboard', '/orders', '/wishlist', '/admin']
+  // Routes that require authentication check (admin only)
+  const protectedRoutes = ['/admin']
   const authRoutes = ['/login', '/signup', '/forgot-password', '/reset-password']
 
   const isProtected = protectedRoutes.some(r => pathname.startsWith(r))
