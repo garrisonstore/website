@@ -2,11 +2,17 @@
 
 import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
-import { Trash2 } from 'lucide-react'
+import { Trash2, Pencil } from 'lucide-react'
 import { CategoryDeleteButton } from './CategoryDeleteButton'
 import Image from 'next/image'
 
-export function CategoryTable({ categories }: { categories: any[] }) {
+export function CategoryTable({
+  categories,
+  onEdit,
+}: {
+  categories: any[]
+  onEdit?: (category: any) => void
+}) {
 
 
   return (
@@ -52,7 +58,19 @@ export function CategoryTable({ categories }: { categories: any[] }) {
                     {cat.sort_order}
                   </td>
                   <td className="py-4 px-6 text-right">
-                    <CategoryDeleteButton categoryId={cat.id} categoryName={cat.name} />
+                    <div className="inline-flex items-center gap-2">
+                      {onEdit && (
+                        <button
+                          type="button"
+                          onClick={() => onEdit(cat)}
+                          className="p-1.5 text-text-secondary hover:text-brand-green hover:bg-gray-100 rounded-lg transition-colors"
+                          title={`Edit ${cat.name}`}
+                        >
+                          <Pencil className="w-4 h-4" />
+                        </button>
+                      )}
+                      <CategoryDeleteButton categoryId={cat.id} categoryName={cat.name} />
+                    </div>
                   </td>
                 </tr>
               ))

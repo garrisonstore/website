@@ -5,24 +5,30 @@ import { useRouter } from 'next/navigation'
 import { Upload, X, ImageIcon, Link2 } from 'lucide-react'
 import Image from 'next/image'
 import { createClient } from '@/lib/supabase/client'
-import { createCategory } from './actions'
+import { createCategory, updateCategory } from './actions'
 import { ImageUpload } from '@/components/admin/ImageUpload'
 
-export function CategoryForm() {
+interface CategoryFormProps {
+  initialCategory?: any | null
+  onCancel?: () => void
+  onSuccess?: () => void
+}
+
+export function CategoryForm({ initialCategory, onCancel, onSuccess }: CategoryFormProps) {
   const router = useRouter()
   const [isPending, startTransition] = useTransition()
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
   const [uploading, setUploading] = useState(false)
   const [uploadMode, setUploadMode] = useState<'upload' | 'url'>('upload')
-  const [imagePreview, setImagePreview] = useState<string | null>(null)
+  const [imagePreview, setImagePreview] = useState<string | null>(initialCategory?.image_url || null)
 
   const [formData, setFormData] = useState({
-    name: '',
-    slug: '',
-    description: '',
-    image_url: '',
-    sort_order: 0,
+    name: initialCategory?.name || '',
+    slug: initialCategory?.slug || '',
+    description: initialCategory?.description || '',
+    image_url: initialCategory?.image_url || '',
+    sort_order: initialCategory?.sort_order ?? 0,
   })
 
   const generateSlug = (name: string) =>
@@ -69,17 +75,29 @@ export function CategoryForm() {
 
     startTransition(async () => {
       try {
-        await createCategory({
-          name: formData.name,
-          slug: formData.slug,
-          description: formData.description || undefined,
-          image_url: formData.image_url || null,
-          sort_order: formData.sort_order,
-        })
-        setSuccess('Category added successfully!')
-        setFormData({ name: '', slug: '', description: '', image_url: '', sort_order: 0 })
-        setImagePreview(null)
+        if (initialCategory?.id) {
+          await updateCategory(initialCategory.id, {
+            name: formData.name,
+            slug: formData.slug,
+            description: formData.description || undefined,
+            image_url: formData.image_url || null,
+            sort_order: formData.sort_order,
+          })
+          setSuccess('Category updated successfully!')
+        } else {
+          await createCategory({
+            name: formData.name,
+            slug: formData.slug,
+            description: formData.description || undefined,
+            image_url: formData.image_url || null,
+            sort_order: formData.sort_order,
+          })
+          setSuccess('Category added successfully!')
+          setFormData({ name: '', slug: '', description: '', image_url: '', sort_order: 0 })
+          setImagePreview(null)
+        }
         router.refresh()
+        onSuccess?.()
       } catch (err: any) {
         setError(err.message || 'Something went wrong')
       }
@@ -88,6 +106,20 @@ export function CategoryForm() {
 
   return (
     <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+      <div className="flex items-center justify-between mb-4">
+        <h2 className="text-lg font-heading font-semibold text-text-primary">
+          {initialCategory ? `Edit Category: ${initialCategory.name}` : 'Add New Category'}
+        </h2>
+        {onCancel && (
+          <button
+            type="button"
+            onClick={onCancel}
+            className="text-sm text-text-secondary hover:text-text-primary px-3 py-1.5 rounded-lg border border-gray-200 hover:bg-gray-50 transition-colors"
+          >
+            Cancel
+          </button>
+        )}
+      </div>
       <h2 className="font-semibold text-lg text-text-primary mb-4">
         Add New Category
       </h2>
