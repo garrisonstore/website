@@ -15,6 +15,18 @@ interface Props {
   product: Product
 }
 
+function getOptimizedVideoUrl(url: string) {
+  if (!url.includes('res.cloudinary.com') || !url.includes('/video/upload/')) return url
+  return url.replace('/video/upload/', '/video/upload/f_auto,q_auto:eco,w_720/')
+}
+
+function getVideoPosterUrl(url: string) {
+  if (!url.includes('res.cloudinary.com') || !url.includes('/video/upload/')) return undefined
+  return url
+    .replace('/video/upload/', '/video/upload/so_0,f_auto,q_auto,w_480/')
+    .replace(/\.(mp4|mov|webm|ogg)$/i, '.jpg')
+}
+
 export default function ProductCard({ product }: Props) {
   const { addItem: addCartItem, openCart } = useCartStore()
   const { isWishlisted, toggleWishlist } = useWishlist()
@@ -79,9 +91,10 @@ export default function ProductCard({ product }: Props) {
             <>
               {product.images[0].match(/\.(mp4|webm|ogg|mov)$/i) ? (
                 <video
-                  src={product.images[0]}
+                  src={getOptimizedVideoUrl(product.images[0])}
+                  poster={getVideoPosterUrl(product.images[0])}
                   className="product-image-primary object-cover w-full h-full absolute inset-0"
-                  muted playsInline loop autoPlay
+                  muted playsInline loop preload="none"
                 />
               ) : (
                 <Image

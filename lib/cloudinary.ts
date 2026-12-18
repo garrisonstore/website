@@ -36,6 +36,24 @@ function signParams(params: Record<string, string>, apiSecret: string): string {
 }
 
 /**
+ * Generate signed parameters for direct browser-to-Cloudinary uploads.
+ * Keeps API secret on the server while bypassing Vercel's 4.5 MB body limit.
+ */
+export function getSignedUploadParams(folder = 'garrison-store/products') {
+  const { cloudName, apiKey, apiSecret } = getCloudinaryConfig()
+  const timestamp = Math.floor(Date.now() / 1000).toString()
+  const signature = signParams({ folder, timestamp }, apiSecret)
+
+  return {
+    cloudName,
+    apiKey,
+    timestamp,
+    folder,
+    signature,
+  }
+}
+
+/**
  * Upload a file buffer (image or video) to Cloudinary using the signed Upload API.
  */
 export async function uploadToCloudinary(

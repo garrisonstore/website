@@ -147,24 +147,74 @@ const maxSizeLabel = isVideo ? '50MB' : `${maxSizeMB}MB`
         let result: any = null
     let uploadError: Error | null = null
 
-    // Retry loop — up to 3 attempts
+    // Compress images in browser before uploading to save Cloudinary storage & bandwidth
+    const compressImageIfNeeded = async (inputFile: File): Promise<File> => {
+      if (!isImage || inputFile.type === 'image/gif' || inputFile.size < 400 * 1024) {
+        return inputFile
+      }
+      try {
+        const bitmap = await createImageBitmap(inputFile)
+        const maxDim = 1600
+        let { width, height } = bitmap
+        if (width > maxDim || height > maxDim) {
+          const ratio = Math.min(maxDim / width, maxDim / height)
+          width = Math.round(width * ratio)
+          height = Math.round(height * ratio)
+        }
+        const canvas = document.createElement('canvas')
+        canvas.width = width
+        canvas.height = height
+        const ctx = canvas.getContext('2d')
+        if (!ctx) return inputFile
+        ctx.drawImage(bitmap, 0, 0, width, height)
+        bitmap.close()
+
+        const blob = await new Promise<Blob | null>((resolve) =>
+          canvas.toBlob(resolve, 'image/webp', 0.82)
+        )
+        if (blob && blob.size < inputFile.size) {
+          const baseName = inputFile.name.replace(/\.[^.]+$/, '')
+          return new File([blob], `${baseName}.webp`, { type: 'image/webp' })
+        }
+      } catch {
+        // Fall back to original file if browser cannot decode (e.g. HEIC)
+      }
+      return inputFile
+    }
+
+    const fileToUpload = await compressImageIfNeeded(file)
+
+    // Retry loop — up to 3 attempts (direct browser-to-Cloudinary signed upload)
     for (let attempt = 1; attempt <= 3; attempt++) {
       try {
-        const formData = new FormData()
-        formData.append('file', file)
-        formData.append('bucket', bucket)
+        const signRes = await fetch(`/api/upload?bucket=${encodeURIComponent(bucket)}`)
+        const signData = await signRes.json()
+        if (!signRes.ok || signData.error) {
+          throw new Error(signData.error || `Sign failed with status ${signRes.status}`)
+        }
 
-        const res = await fetch('/api/upload', {
-          method: 'POST',
-          body: formData,
-        })
+        const formData = new FormData()
+        formData.append('file', fileToUpload)
+        formData.append('api_key', signData.apiKey)
+        formData.append('timestamp', signData.timestamp)
+        formData.append('folder', signData.folder)
+        formData.append('signature', signData.signature)
+
+        const resourceType = isVideo ? 'video' : 'image'
+        const res = await fetch(
+          `https://api.cloudinary.com/v1_1/${signData.cloudName}/${resourceType}/upload`,
+          {
+            method: 'POST',
+            body: formData,
+          }
+        )
 
         const data = await res.json()
         if (!res.ok || data.error) {
-          throw new Error(data.error || `Upload failed with status ${res.status}`)
+          throw new Error(data?.error?.message || data?.error || `Upload failed with status ${res.status}`)
         }
 
-        result = { publicUrl: data.publicUrl }
+        result = { publicUrl: data.secure_url }
         break // Success — exit retry loop
       } catch (err: any) {
         uploadError = err
